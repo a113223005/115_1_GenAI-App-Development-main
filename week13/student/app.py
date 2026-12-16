@@ -81,13 +81,11 @@ def build_search_task(search_query, scope):
     if "://" in search_query or "www." in search_query or "\n" in search_query:
         raise ValueError("search_query不可含網址或換行")
 
-    # TODO A：
-    # 1. 建立dict，把Python與Streamlit對應到規格表中的官方網域list（不加https://）。
-    # 2. 回傳只有兩個欄位的dict：query是去掉空白後的search_query，allowed_domains是該範圍的網域list。
-    # 這裡不呼叫API，也不要回傳固定的搜尋答案。
-        domains = {"Python": ["docs.python.org", "www.python.org"],
-          "Streamlit": ["docs.streamlit.io"]}
-
+    # TODO A：根據 scope 回傳白名單網域與去除空白的 query。
+    domains = {
+        "Python": ["docs.python.org", "www.python.org"],
+        "Streamlit": ["docs.streamlit.io"],
+    }
     return {"query": search_query, "allowed_domains": list(domains[scope])}
 
 def read_function_call(response):
@@ -278,7 +276,7 @@ if submitted:
     except (ValueError, NotImplementedError) as exc:
         st.session_state.error = str(exc)
     except Exception as exc:
-        st.session_state.error = "本次未保存結果，請檢查模型、網路或額度。錯誤類型：" + type(exc).__name__
+        st.session_state.error = "本次未保存結果。錯誤類型：" + type(exc).__name__ + "。" + str(exc)
 
 # ========== 6. 顯示最後一次成功結果；下載不再呼叫API ==========
 if st.session_state.error:
